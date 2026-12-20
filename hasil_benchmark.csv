@@ -1,0 +1,115 @@
+bagian,operasi,struktur,ukuran_data,nilai,satuan
+waktu,insert,ArrayList,100,0.000024300,detik
+waktu,insert,ArrayList,1000,0.000521200,detik
+waktu,insert,ArrayList,10000,0.003553900,detik
+waktu,insert,LinkedList,100,0.000025100,detik
+waktu,insert,LinkedList,1000,0.000248500,detik
+waktu,insert,LinkedList,10000,0.002703500,detik
+waktu,insert,BST (urut),100,0.000509300,detik
+waktu,insert,BST (urut),1000,0.067462200,detik
+waktu,insert,BST (urut),10000,6.152832300,detik
+waktu,insert,BST (acak),100,0.000097700,detik
+waktu,insert,BST (acak),1000,0.002184700,detik
+waktu,insert,BST (acak),10000,0.020430500,detik
+waktu,insert,BST (seimbang),100,0.000071800,detik
+waktu,insert,BST (seimbang),1000,0.001734400,detik
+waktu,insert,BST (seimbang),10000,0.014809500,detik
+waktu,insert,HashTable,100,0.000296100,detik
+waktu,insert,HashTable,1000,0.004538200,detik
+waktu,insert,HashTable,10000,0.025368100,detik
+waktu,search_ada,ArrayList,100,0.000224000,detik
+waktu,search_ada,ArrayList,1000,0.004035500,detik
+waktu,search_ada,ArrayList,10000,0.040110300,detik
+waktu,search_ada,LinkedList,100,0.000246700,detik
+waktu,search_ada,LinkedList,1000,0.003024500,detik
+waktu,search_ada,LinkedList,10000,0.045863600,detik
+waktu,search_ada,BST (urut),100,0.000295000,detik
+waktu,search_ada,BST (urut),1000,0.002002700,detik
+waktu,search_ada,BST (urut),10000,0.023480600,detik
+waktu,search_ada,BST (acak),100,0.000036700,detik
+waktu,search_ada,BST (acak),1000,0.000090000,detik
+waktu,search_ada,BST (acak),10000,0.000082300,detik
+waktu,search_ada,BST (seimbang),100,0.000027800,detik
+waktu,search_ada,BST (seimbang),1000,0.000084600,detik
+waktu,search_ada,BST (seimbang),10000,0.000098700,detik
+waktu,search_ada,HashTable,100,0.000049400,detik
+waktu,search_ada,HashTable,1000,0.000034500,detik
+waktu,search_ada,HashTable,10000,0.000050900,detik
+waktu,search_tidak_ada,ArrayList,100,0.000396700,detik
+waktu,search_tidak_ada,ArrayList,1000,0.006861900,detik
+waktu,search_tidak_ada,ArrayList,10000,0.071731100,detik
+waktu,search_tidak_ada,LinkedList,100,0.000465500,detik
+waktu,search_tidak_ada,LinkedList,1000,0.007659000,detik
+waktu,search_tidak_ada,LinkedList,10000,0.071467900,detik
+waktu,search_tidak_ada,BST (urut),100,0.000202700,detik
+waktu,search_tidak_ada,BST (urut),1000,0.002111500,detik
+waktu,search_tidak_ada,BST (urut),10000,0.022944900,detik
+waktu,search_tidak_ada,BST (acak),100,0.000043300,detik
+waktu,search_tidak_ada,BST (acak),1000,0.000091400,detik
+waktu,search_tidak_ada,BST (acak),10000,0.000112400,detik
+waktu,search_tidak_ada,BST (seimbang),100,0.000030300,detik
+waktu,search_tidak_ada,BST (seimbang),1000,0.000062300,detik
+waktu,search_tidak_ada,BST (seimbang),10000,0.000094400,detik
+waktu,search_tidak_ada,HashTable,100,0.000053300,detik
+waktu,search_tidak_ada,HashTable,1000,0.000062100,detik
+waktu,search_tidak_ada,HashTable,10000,0.000060600,detik
+waktu,delete,ArrayList,100,0.000285400,detik
+waktu,delete,ArrayList,1000,0.004638800,detik
+waktu,delete,ArrayList,10000,0.062612100,detik
+waktu,delete,LinkedList,100,0.000213900,detik
+waktu,delete,LinkedList,1000,0.003257800,detik
+waktu,delete,LinkedList,10000,0.038147900,detik
+waktu,delete,BST (urut),100,0.000183200,detik
+waktu,delete,BST (urut),1000,0.003451200,detik
+waktu,delete,BST (urut),10000,0.021821200,detik
+waktu,delete,BST (acak),100,0.000059900,detik
+waktu,delete,BST (acak),1000,0.000152400,detik
+waktu,delete,BST (acak),10000,0.000154600,detik
+waktu,delete,BST (seimbang),100,0.000037200,detik
+waktu,delete,BST (seimbang),1000,0.000106800,detik
+waktu,delete,BST (seimbang),10000,0.000180900,detik
+waktu,delete,HashTable,100,0.000065300,detik
+waktu,delete,HashTable,1000,0.000083100,detik
+waktu,delete,HashTable,10000,0.000074700,detik
+fitur,antrean,Queue (berbasis node),100,0.000009200,detik
+fitur,antrean,Queue (berbasis node),1000,0.000010300,detik
+fitur,antrean,Queue (berbasis node),10000,0.000019600,detik
+fitur,antrean,ArrayList (delete_at(0)),100,0.000229400,detik
+fitur,antrean,ArrayList (delete_at(0)),1000,0.003506000,detik
+fitur,antrean,ArrayList (delete_at(0)),10000,0.036115200,detik
+fitur,undo,Stack (pop),100,0.000008300,detik
+fitur,undo,Stack (pop),1000,0.000010000,detik
+fitur,undo,Stack (pop),10000,0.000014800,detik
+fitur,undo,LinkedList (delete_last),100,0.000136800,detik
+fitur,undo,LinkedList (delete_last),1000,0.001907800,detik
+fitur,undo,LinkedList (delete_last),10000,0.022100800,detik
+fitur,undo,ArrayList (delete_at(terakhir)),100,0.000017800,detik
+fitur,undo,ArrayList (delete_at(terakhir)),1000,0.000022800,detik
+fitur,undo,ArrayList (delete_at(terakhir)),10000,0.000029300,detik
+memori,ukuran_struktur,ArrayList,100,1488,byte
+memori,ukuran_struktur,ArrayList,1000,8816,byte
+memori,ukuran_struktur,ArrayList,10000,131696,byte
+memori,ukuran_struktur,LinkedList,100,9008,byte
+memori,ukuran_struktur,LinkedList,1000,88272,byte
+memori,ukuran_struktur,LinkedList,10000,880272,byte
+memori,ukuran_struktur,Stack,100,9000,byte
+memori,ukuran_struktur,Stack,1000,88264,byte
+memori,ukuran_struktur,Stack,10000,880264,byte
+memori,ukuran_struktur,Queue,100,9008,byte
+memori,ukuran_struktur,Queue,1000,88272,byte
+memori,ukuran_struktur,Queue,10000,880272,byte
+memori,ukuran_struktur,BST,100,10664,byte
+memori,ukuran_struktur,BST,1000,104328,byte
+memori,ukuran_struktur,BST,10000,1040328,byte
+memori,ukuran_struktur,HashTable,100,12144,byte
+memori,ukuran_struktur,HashTable,1000,118512,byte
+memori,ukuran_struktur,HashTable,10000,1126376,byte
+bentuk_bst,tinggi,BST (urut),100,100,tingkat
+bentuk_bst,tinggi,BST (acak),100,16,tingkat
+bentuk_bst,tinggi,BST (seimbang),100,7,tingkat
+bentuk_bst,tinggi,BST (urut),1000,1000,tingkat
+bentuk_bst,tinggi,BST (acak),1000,24,tingkat
+bentuk_bst,tinggi,BST (seimbang),1000,10,tingkat
+bentuk_bst,tinggi,BST (urut),10000,10000,tingkat
+bentuk_bst,tinggi,BST (acak),10000,33,tingkat
+bentuk_bst,tinggi,BST (seimbang),10000,14,tingkat
