@@ -1085,7 +1085,7 @@ class SistemBencana:
             print("0. Keluar")
             print("="*45)
             
-            pilihan = input("Pilih menu (0-13): ") 
+            pilihan = input("Pilih menu (0-12): ") 
             
             if pilihan == '1':
                 self.proses_distribusi()
