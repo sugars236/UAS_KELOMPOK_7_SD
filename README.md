@@ -144,7 +144,6 @@ Untuk pengukuran kinerja, `benchmark.py` membuat data simulasi berukuran 100, 1.
 ├── dummy_data.py      Generator data simulasi (reproducible)
 ├── visualisasi.py     Gambar pohon BST dan jaringan posko (matplotlib, opsional)
 ├── benchmark.py       Pengukuran kinerja untuk Bab V laporan
-├── test.py            Pengujian otomatis (unittest)
 ├── README.md          Berkas ini
 ├── hasil_benchmark.csv   (dibuat oleh benchmark mode lengkap)
 └── gambar/               (dibuat otomatis: gambar pohon, graf, dan grafik benchmark)
