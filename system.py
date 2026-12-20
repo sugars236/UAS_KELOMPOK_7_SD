@@ -1,32 +1,10 @@
-"""
-File: system.py
-Deskripsi: Otak utama aplikasi. Menyatukan entitas, struktur data, dan interaksi pengguna.
-
-RINGKASAN PERUBAHAN (versi perbaikan) - tanda [BARU] / [DIUBAH] ada di tiap bagian
-  1. Distribusi : [DIUBAH] penerima baru keluar dari antrean SETELAH distribusi berhasil.
-                  Sebelumnya input salah (ID bantuan salah, stok kurang, jumlah huruf)
-                  membuat penerima hilang dari antrean. Jumlah <= 0 kini ditolak.
-  2. Undo       : [DIUBAH] Stack hanya berisi objek Distribusi (jumlah ada di dalamnya).
-                  Riwayat dihapus lewat LinkedList.delete() berdasarkan ID.
-  3. Hash Table : [DIUBAH] tabel bantuan memakai kapasitas awal 5 dengan resize otomatis.
-  4. Kelola Bantuan (menu 11): [BARU] tambah jenis, restock, ubah, hapus. Memakai Array dan
-                  Hash Table (insert, search, delete) pada fitur nyata.
-  5. Demonstrasi (menu 12): [BARU] struktur linear, BST + 3 traversal + bentuk pohon,
-                  Hash Table (fungsi hash, collision, load factor, resizing),
-                  Graph (adjacency list, BFS/DFS, 4 variasi graph).
-  6. Dihapus    : cari_penerima() lama (tidak dipakai, sudah digantikan cari_penerima_bst).
-  7. Benchmark (menu 13): [BARU] menjalankan benchmark.py dari aplikasi (BAB V laporan).
-                  Mode Cepat hanya menampilkan tabel; mode Lengkap menyimpan CSV dan grafik.
-"""
-
 from structures import ArrayList, LinkedList, Stack, Queue, BST, HashTable, Graph
-from models import Distribusi, Penerima, Posko, Relawan, Bantuan   # [DIUBAH] + Bantuan (Kelola Bantuan)
-from dummy_data import generate_dummy_penerima, generate_dummy_bantuan, generate_dummy_posko, generate_dummy_relawan   # [DIUBAH] + generate_dummy_relawan
+from models import Distribusi, Penerima, Posko, Relawan, Bantuan   
+from dummy_data import generate_dummy_penerima, generate_dummy_bantuan, generate_dummy_posko, generate_dummy_relawan  
 import datetime
 
 class SistemBencana:
     def __init__(self):
-        # 1. Inisialisasi semua struktur data
         self.list_penerima = ArrayList()
         self.list_bantuan = ArrayList()
         
@@ -35,74 +13,60 @@ class SistemBencana:
         self.stack_undo = Stack()
         
         self.bst_penerima = BST()
-        self.hash_bantuan = HashTable()   # [DIUBAH] kapasitas awal 5, resize otomatis saat load factor > 0,75
-        self.graph_posko = Graph(berarah=False, berbobot=True)   # [DIUBAH] jenis graph dinyatakan eksplisit
-        self.list_posko = ArrayList()      # [BARU] data master posko (untuk Kelola Posko)
-        self.list_relawan = ArrayList()    # [BARU] data master relawan (untuk Kelola Relawan)
+        self.hash_bantuan = HashTable()  
+        self.graph_posko = Graph(berarah=False, berbobot=True) 
+        self.list_posko = ArrayList()      
+        self.list_relawan = ArrayList()   
         
         self.id_distribusi_counter = 1
 
-        # 2. Muat data dummy secara otomatis
         self.load_data_awal()
 
     def load_data_awal(self):
         print("[SISTEM] Memuat data simulasi...")
         
-        # Load Penerima
         for p in generate_dummy_penerima(100):
-            self.list_penerima.insert(p)                  # Masuk Array (Data Master)
-            self.bst_penerima.insert(p.id_penerima, p)    # Masuk BST (Untuk pencarian)
-            self.antrean_penerima.enqueue(p)              # Masuk Antrean (Queue)
+            self.list_penerima.insert(p)              
+            self.bst_penerima.insert(p.id_penerima, p)   
+            self.antrean_penerima.enqueue(p)             
             
-        # Load Bantuan
         for b in generate_dummy_bantuan():
-            self.list_bantuan.insert(b)                   # Masuk Array
-            self.hash_bantuan.insert(b.id_bantuan, b)     # Masuk Hash Table (Pencarian cepat)
+            self.list_bantuan.insert(b)                 
+            self.hash_bantuan.insert(b.id_bantuan, b)    
             
-        # Load Posko ke Graph
         posko_data = generate_dummy_posko()
         for posko in posko_data:
             self.graph_posko.add_vertex(posko.nama_posko)
-            self.list_posko.insert(posko)                  # [BARU] simpan juga ke Array
+            self.list_posko.insert(posko)                 
             
-        # Buat jalur antar posko (Edge)
-        self.graph_posko.add_edge("Posko Utama Terpadu", "Posko Darurat Utara", 12)      # [DIUBAH] + bobot (km)
-        self.graph_posko.add_edge("Posko Utama Terpadu", "Posko Darurat Selatan", 8)     # [DIUBAH] + bobot (km)
-        self.graph_posko.add_edge("Posko Darurat Utara", "Posko Medis Timur", 15)        # [DIUBAH] + bobot (km)
-        # [BARU] jalur ke posko tambahan
+        self.graph_posko.add_edge("Posko Utama Terpadu", "Posko Darurat Utara", 12)      
+        self.graph_posko.add_edge("Posko Utama Terpadu", "Posko Darurat Selatan", 8)   
+        self.graph_posko.add_edge("Posko Darurat Utara", "Posko Medis Timur", 15)       
         self.graph_posko.add_edge("Posko Darurat Utara", "Posko Logistik Barat", 10)
         self.graph_posko.add_edge("Posko Darurat Utara", "Posko Pengungsian Tengah", 7)
         self.graph_posko.add_edge("Posko Darurat Selatan", "Posko Pengungsian Tengah", 9)
         self.graph_posko.add_edge("Posko Medis Timur", "Posko Dapur Umum", 6)
         self.graph_posko.add_edge("Posko Logistik Barat", "Posko Dapur Umum", 14)
 
-        # [BARU] Load Relawan
         for r in generate_dummy_relawan(posko_data, 15):
             self.list_relawan.insert(r)
         
-        # [DIUBAH] jumlah diambil dari data sebenarnya, bukan angka tetap
         print(f"[SISTEM] {len(self.list_penerima)} Data Penerima, {len(self.list_bantuan)} Bantuan, "
               f"{len(self.list_posko)} Posko, {len(self.list_relawan)} Relawan, dan Peta Posko berhasil dimuat!\n")
 
-    # ==========================================
-    # FITUR-FITUR APLIKASI
-    # ==========================================
     def lihat_antrean(self):
         if self.antrean_penerima.is_empty():
             print("\n>> Tidak ada antrean saat ini.")
         else:
             penerima_depan = self.antrean_penerima.front()
             print(f"\n>> Antrean terdepan saat ini: {penerima_depan.nama} ({penerima_depan.id_penerima})")
-            print(f">> Jumlah penerima dalam antrean: {len(self.antrean_penerima)}")   # [BARU]
+            print(f">> Jumlah penerima dalam antrean: {len(self.antrean_penerima)}")   
 
     def proses_distribusi(self):
         if self.antrean_penerima.is_empty():
             print("\n>> Antrean kosong. Tidak ada penerima yang menunggu.")
             return
 
-        # [DIUBAH] Hanya MELIHAT penerima terdepan (front). Penerima baru dikeluarkan dari
-        # antrean (dequeue) setelah distribusi BERHASIL, sehingga input yang salah tidak
-        # membuat penerima hilang dari antrean (sebelumnya dequeue dilakukan di awal).
         penerima = self.antrean_penerima.front()
         print(f"\n--- PROSES PENYALURAN BANTUAN ---")
         print(f"Penerima : {penerima.nama} ({penerima.id_penerima}) - {penerima.lokasi}")
@@ -113,13 +77,11 @@ class SistemBencana:
 
         id_bantuan = input("Masukkan ID Bantuan yang diberikan (Contoh: B01): ").strip().upper()
 
-        # Cari bantuan menggunakan Hash Table (O(1))
         bantuan = self.hash_bantuan.search(id_bantuan)
         if bantuan is None:
             print("\n>> GAGAL! ID Bantuan tidak ditemukan. Penerima tetap berada di antrean.")
             return
 
-        # [DIUBAH] validasi jumlah: harus bilangan bulat dan lebih dari 0
         try:
             jml_diambil = int(input(f"Jumlah {bantuan.satuan} yang diberikan: ").strip())
         except ValueError:
@@ -129,7 +91,6 @@ class SistemBencana:
             print("\n>> GAGAL! Jumlah harus lebih dari 0. Penerima tetap berada di antrean.")
             return
 
-        # Kurangi stok
         if not bantuan.kurangi_stok(jml_diambil):
             print("\n>> GAGAL! Stok bantuan tidak mencukupi. Penerima tetap berada di antrean.")
             return
@@ -138,15 +99,12 @@ class SistemBencana:
         id_dist = f"DST-{self.id_distribusi_counter:03d}"
         self.id_distribusi_counter += 1
 
-        # Buat objek Distribusi ([DIUBAH] jumlah menjadi atribut Distribusi)
         distribusi_baru = Distribusi(id_dist, penerima.id_penerima, bantuan.id_bantuan, tgl_sekarang,
                                      jumlah=jml_diambil)
 
-        # Simpan ke Riwayat (Linked List) dan Stack (Undo)
         self.riwayat_distribusi.insert_last(distribusi_baru)
-        self.stack_undo.push(distribusi_baru)   # [DIUBAH] hanya objek Distribusi, jumlah sudah ada di dalamnya
+        self.stack_undo.push(distribusi_baru)   
 
-        # [DIUBAH] Baru sekarang penerima keluar dari antrean (Dequeue)
         self.antrean_penerima.dequeue()
 
         print(f"\n>> BERHASIL! Bantuan disalurkan kepada {penerima.nama}.")
@@ -156,19 +114,15 @@ class SistemBencana:
             print("\n>> Tidak ada riwayat distribusi yang bisa dibatalkan.")
             return
 
-        # Ambil distribusi terakhir dari Stack (Pop)
         distribusi_batal = self.stack_undo.pop()
-        jml_dikembalikan = distribusi_batal.jumlah   # [DIUBAH] jumlah dibaca dari objek Distribusi
+        jml_dikembalikan = distribusi_batal.jumlah   
 
-        # [DIUBAH] Hapus dari Linked List berdasarkan ID (sebelumnya delete_last)
         self.riwayat_distribusi.delete(distribusi_batal.id_distribusi, "id_distribusi")
 
-        # Kembalikan stok bantuan
         bantuan = self.hash_bantuan.search(distribusi_batal.id_bantuan)
         if bantuan:
             bantuan.tambah_stok(jml_dikembalikan)
 
-        # Ubah status
         distribusi_batal.batalkan()
 
         nama_bantuan = bantuan.jenis if bantuan else distribusi_batal.id_bantuan
@@ -176,7 +130,7 @@ class SistemBencana:
               f"(status: {distribusi_batal.status}).")
         print(f">> {jml_dikembalikan} stok dikembalikan ke {nama_bantuan}.")
         print(f">> Penerima {distribusi_batal.id_penerima} tidak otomatis kembali ke antrean. "
-              f"Gunakan Kelola Penerima > Masukkan Penerima ke Antrean bila perlu.")   # [BARU]
+              f"Gunakan Kelola Penerima > Masukkan Penerima ke Antrean bila perlu.") 
 
     def lihat_riwayat(self):
         print("\n--- RIWAYAT DISTRIBUSI (LINKED LIST) ---")
@@ -188,7 +142,6 @@ class SistemBencana:
                 print(r)
 
     def lihat_jaringan_posko(self):
-        """[DIUBAH] Menu Jaringan Posko: penelusuran BFS/DFS (teks) dan gambar (matplotlib)"""
         while True:
             print("\n--- JARINGAN POSKO (GRAPH) ---")
             print("1. Penelusuran BFS (teks)")
@@ -229,7 +182,6 @@ class SistemBencana:
         print(" -> ".join(jalur))
 
     def _pilih_posko_awal(self):
-        """Menanyakan posko awal penelusuran (Enter = posko pertama). Mengembalikan objek Posko"""
         semua = self.list_posko.get_all()
         if not semua:
             print("\n>> GAGAL! Belum ada posko.")
@@ -266,11 +218,8 @@ class SistemBencana:
         else:
             visualisasi.tutup_gambar(gambar)
 
-    # ==========================================
-    # [BARU] PEMBANTU INPUT & TAMPILAN
-    # ==========================================
+
     def _baca_teks(self, prompt, boleh_kosong=False):
-        """Membaca teks. Diulang sampai tidak kosong (kecuali boleh_kosong, hasilnya None)"""
         while True:
             nilai = input(prompt).strip()
             if nilai != "":
@@ -280,7 +229,6 @@ class SistemBencana:
             print(">> Input tidak boleh kosong.")
 
     def _baca_angka(self, prompt, minimum=None, boleh_kosong=False, desimal=False):
-        """Membaca angka (bulat atau desimal). Diulang sampai valid"""
         while True:
             teks = input(prompt).strip()
             if teks == "" and boleh_kosong:
@@ -307,7 +255,6 @@ class SistemBencana:
             print(">> Jawab dengan y atau n.")
 
     def _id_berikutnya(self, daftar, atribut, awalan, lebar):
-        """Membuat ID otomatis berikutnya, contoh P101 atau PSK-08"""
         terbesar = 0
         for item in daftar:
             kode = getattr(item, atribut)
@@ -316,7 +263,6 @@ class SistemBencana:
         return f"{awalan}{str(terbesar + 1).zfill(lebar)}"
 
     def _tampil_daftar(self, daftar, judul, pemformat=str):
-        """Menampilkan daftar bernomor; jika panjang, ditanyakan dulu"""
         print(f"\n--- {judul} (total {len(daftar)}) ---")
         if not daftar:
             print("(kosong)")
@@ -336,8 +282,7 @@ class SistemBencana:
         return False
 
     def _keluarkan_dari_antrean(self, id_penerima):
-        """Mengeluarkan satu penerima dari tengah antrean dengan operasi Queue biasa
-        (dequeue semua, lalu enqueue lagi yang tersisa) sehingga urutan FIFO tetap terjaga"""
+
         sisa = []
         while not self.antrean_penerima.is_empty():
             p = self.antrean_penerima.dequeue()
@@ -364,9 +309,6 @@ class SistemBencana:
         nama_posko = posko.nama_posko if posko else "-"
         return f"{relawan} ({nama_posko})"
 
-    # ==========================================
-    # [BARU] KELOLA PENERIMA (Array + BST + Queue)
-    # ==========================================
     def kelola_penerima(self):
         while True:
             print("\n--- KELOLA PENERIMA ---")
@@ -404,9 +346,9 @@ class SistemBencana:
         lokasi = self._baca_teks("Lokasi: ")
 
         penerima = Penerima(id_p, nama, jml, lokasi)
-        self.list_penerima.insert(penerima)            # Array (data master)
-        self.bst_penerima.insert(id_p, penerima)       # BST (pencarian)
-        self.antrean_penerima.enqueue(penerima)        # Queue (masuk antrean paling belakang)
+        self.list_penerima.insert(penerima)           
+        self.bst_penerima.insert(id_p, penerima)       
+        self.antrean_penerima.enqueue(penerima)    
         print(f"\n>> BERHASIL! {nama} ({id_p}) ditambahkan dan masuk antrean paling belakang.")
 
     def ubah_penerima(self):
@@ -423,7 +365,6 @@ class SistemBencana:
         if nama is None and jml is None and lokasi is None:
             print("\n>> Tidak ada perubahan.")
             return
-        # Objek yang sama dipakai Array, BST, dan Queue, jadi cukup diubah sekali
         if nama is not None:
             penerima.nama = nama
         if jml is not None:
@@ -460,9 +401,6 @@ class SistemBencana:
             self.antrean_penerima.enqueue(penerima)
             print(f"\n>> BERHASIL! {penerima.nama} ({id_p}) masuk antrean paling belakang.")
 
-    # ==========================================
-    # [BARU] KELOLA POSKO (Array + Graph berbobot)
-    # ==========================================
     def kelola_posko(self):
         while True:
             print("\n--- KELOLA POSKO ---")
@@ -540,7 +478,7 @@ class SistemBencana:
             if nama in self.graph_posko.adj_list:
                 print(f"\n>> GAGAL! Nama posko '{nama}' sudah digunakan.")
                 return
-            self.graph_posko.rename_vertex(posko.nama_posko, nama)   # jalur dan bobot ikut terbawa
+            self.graph_posko.rename_vertex(posko.nama_posko, nama)  
             posko.nama_posko = nama
         if lokasi is not None:
             posko.lokasi = lokasi
@@ -600,9 +538,6 @@ class SistemBencana:
         else:
             print(f"\n>> GAGAL! Tidak ada jalur antara {a.id_posko} dan {b.id_posko}.")
 
-    # ==========================================
-    # [BARU] KELOLA RELAWAN (Array)
-    # ==========================================
     def kelola_relawan(self):
         while True:
             print("\n--- KELOLA RELAWAN ---")
@@ -675,9 +610,6 @@ class SistemBencana:
         self.list_relawan.delete(id_r, "id_relawan")
         print(f"\n>> BERHASIL! Relawan {relawan.nama} ({id_r}) dihapus.")
 
-    # ==========================================
-    # [BARU] PENCARIAN DATA (BST, Hash Table, Array)
-    # ==========================================
     def pencarian_data(self):
         while True:
             print("\n--- PENCARIAN DATA ---")
@@ -703,7 +635,7 @@ class SistemBencana:
 
     def cari_penerima_bst(self):
         id_cari = input("\nMasukkan ID Penerima (Contoh: P005): ").strip().upper()
-        hasil = self.bst_penerima.search(id_cari)     # BST
+        hasil = self.bst_penerima.search(id_cari)    
         if hasil:
             print("\n>> Data Ditemukan:")
             print(hasil.data)
@@ -721,11 +653,10 @@ class SistemBencana:
 
     def cari_bantuan_hash(self):
         id_cari = input("\nMasukkan ID Bantuan (Contoh: B01): ").strip().upper()
-        hasil = self.hash_bantuan.search(id_cari)     # Hash Table
+        hasil = self.hash_bantuan.search(id_cari)  
         if hasil:
             print("\n>> Data Ditemukan:")
             print(hasil)
-            # [BARU] tunjukkan letak data di Hash Table
             print(f"   (Hash Table: bucket indeks {self.hash_bantuan.index_of(id_cari)} dari "
                   f"{self.hash_bantuan.size}, load factor {self.hash_bantuan.load_factor():.2f})")
         else:
@@ -751,9 +682,6 @@ class SistemBencana:
         else:
             print("\n>> Data tidak ditemukan.")
 
-    # ==========================================
-    # [BARU] KELOLA BANTUAN (Array + Hash Table)
-    # ==========================================
     def kelola_bantuan(self):
         while True:
             print("\n--- KELOLA BANTUAN ---")
@@ -797,9 +725,9 @@ class SistemBencana:
         satuan = self._baca_teks("Satuan (contoh: Paket): ")
 
         bantuan = Bantuan(id_b, jenis, stok, satuan)
-        self.list_bantuan.insert(bantuan)                    # Array (data master)
+        self.list_bantuan.insert(bantuan)                   
         kapasitas_lama = self.hash_bantuan.size
-        self.hash_bantuan.insert(id_b, bantuan)              # Hash Table (pencarian cepat)
+        self.hash_bantuan.insert(id_b, bantuan)            
         print(f"\n>> BERHASIL! Bantuan {jenis} ({id_b}) ditambahkan.")
         if self.hash_bantuan.size != kapasitas_lama:
             print(f">> Hash Table di-resize: kapasitas {kapasitas_lama} -> {self.hash_bantuan.size} "
@@ -807,7 +735,7 @@ class SistemBencana:
 
     def tambah_stok_bantuan(self):
         id_b = input("\nID bantuan yang ditambah stoknya: ").strip().upper()
-        bantuan = self.hash_bantuan.search(id_b)             # Hash Table
+        bantuan = self.hash_bantuan.search(id_b)          
         if bantuan is None:
             print(f"\n>> GAGAL! Bantuan {id_b} tidak ditemukan.")
             return
@@ -818,7 +746,7 @@ class SistemBencana:
 
     def ubah_bantuan(self):
         id_b = input("\nID bantuan yang diubah: ").strip().upper()
-        bantuan = self.hash_bantuan.search(id_b)             # Hash Table
+        bantuan = self.hash_bantuan.search(id_b)         
         if bantuan is None:
             print(f"\n>> GAGAL! Bantuan {id_b} tidak ditemukan.")
             return
@@ -829,7 +757,6 @@ class SistemBencana:
         if jenis is None and satuan is None:
             print("\n>> Tidak ada perubahan.")
             return
-        # Objek yang sama dipakai Array dan Hash Table, jadi cukup diubah sekali
         if jenis is not None:
             bantuan.jenis = jenis
         if satuan is not None:
@@ -838,21 +765,17 @@ class SistemBencana:
 
     def hapus_bantuan(self):
         id_b = input("\nID bantuan yang dihapus: ").strip().upper()
-        bantuan = self.hash_bantuan.search(id_b)             # Hash Table
+        bantuan = self.hash_bantuan.search(id_b)          
         if bantuan is None:
             print(f"\n>> GAGAL! Bantuan {id_b} tidak ditemukan.")
             return
         if self._punya_riwayat_bantuan(id_b):
             print(f"\n>> GAGAL! {bantuan.jenis} sudah tercatat pada riwayat distribusi, tidak dapat dihapus.")
             return
-        self.hash_bantuan.delete(id_b)                       # Hash Table (delete)
-        self.list_bantuan.delete(id_b, "id_bantuan")         # Array (delete)
+        self.hash_bantuan.delete(id_b)                     
+        self.list_bantuan.delete(id_b, "id_bantuan")      
         print(f"\n>> BERHASIL! Bantuan {bantuan.jenis} ({id_b}) dihapus.")
 
-    # ==========================================
-    # [BARU] DEMONSTRASI STRUKTUR DATA
-    # Urutan sesuai ketentuan demo: linear -> BST -> Hash Table -> Graph
-    # ==========================================
     def menu_demonstrasi(self):
         while True:
             print("\n--- DEMONSTRASI STRUKTUR DATA ---")
@@ -884,7 +807,6 @@ class SistemBencana:
     def demo_linear(self):
         self._judul_demo("DEMONSTRASI STRUKTUR DATA LINEAR")
 
-        # --- Array dinamis ---
         print("\n[1] ARRAY DINAMIS (ArrayList): kapasitas awal 4, digandakan saat penuh")
         arr = ArrayList()
         for i in range(1, 10):
@@ -897,7 +819,6 @@ class SistemBencana:
         arr.delete_at(0)
         print(f"    delete_at(0)     -> elemen setelahnya bergeser, get(0) = {arr.get(0)}, jumlah={len(arr)}")
 
-        # --- Linked list ---
         print("\n[2] LINKED LIST: insert, search, delete, traversal")
         ll = LinkedList()
         for kode in ("DST-A", "DST-B", "DST-C"):
@@ -911,7 +832,6 @@ class SistemBencana:
         hasil = ll.delete_last()
         print(f"    delete_last()    -> {hasil} | traversal: " + " -> ".join(ll.traverse()))
 
-        # --- Stack ---
         print("\n[3] STACK (LIFO): riwayat pembatalan distribusi")
         st = Stack()
         for kode in ("Distribusi-1", "Distribusi-2", "Distribusi-3"):
@@ -924,7 +844,6 @@ class SistemBencana:
             urutan.append(st.pop())
         print("    urutan pop: " + ", ".join(urutan) + "   (terakhir masuk, pertama keluar = LIFO)")
 
-        # --- Queue ---
         print("\n[4] QUEUE (FIFO): antrean penerima bantuan")
         qu = Queue()
         for nama in ("Penerima-1", "Penerima-2", "Penerima-3"):
@@ -937,7 +856,6 @@ class SistemBencana:
             urutan.append(qu.dequeue())
         print("    urutan dequeue: " + ", ".join(urutan) + "   (pertama masuk, pertama keluar = FIFO)")
 
-        # --- kondisi nyata ---
         print("\n[5] KONDISI NYATA APLIKASI SAAT INI")
         print(f"    Array penerima       : {len(self.list_penerima)} data (kapasitas {self.list_penerima.kapasitas})")
         depan = self.antrean_penerima.front()
@@ -947,7 +865,6 @@ class SistemBencana:
         print(f"    Stack undo           : {len(self.stack_undo)} distribusi dapat dibatalkan")
 
     def _urutan_sisip_seimbang(self, kunci_terurut):
-        """Urutan insert yang menghasilkan BST seimbang: ambil elemen tengah dulu (memakai Queue)"""
         hasil = []
         if not kunci_terurut:
             return hasil
@@ -964,7 +881,7 @@ class SistemBencana:
         return hasil
 
     def demo_bst(self):
-        import visualisasi   # hanya memakai fungsi penghitung jalur pencarian (tanpa matplotlib)
+        import visualisasi 
         self._judul_demo("DEMONSTRASI BST (BINARY SEARCH TREE)")
 
         print("\n[1] DATA UJI KECIL: 7 data, urutan insert P050, P030, P070, P020, P040, P060, P080")
@@ -1011,7 +928,6 @@ class SistemBencana:
         print("    sehingga pencarian menjadi O(n), bukan O(log n).")
 
     def _jelaskan_hash(self, kunci, m):
-        """Menampilkan langkah perhitungan indeks hash (sama dengan HashTable._hash)"""
         h = 0
         for ch in kunci:
             h_baru = (h * 31 + ord(ch)) % m
@@ -1102,9 +1018,6 @@ class SistemBencana:
         print("      Tidak berbobot: hanya ada atau tidaknya sisi; bobot tidak disimpan.")
         print("    - BFS/DFS tetap sama; yang berubah hanya simpul mana yang dapat dijangkau (arah sisi).")
 
-    # ==========================================
-    # [BARU] ANALISIS KINERJA (BENCHMARK) - menu 13
-    # ==========================================
     def menu_benchmark(self):
         while True:
             print("\n--- ANALISIS KINERJA (BENCHMARK) ---")
@@ -1125,7 +1038,7 @@ class SistemBencana:
     def jalankan_benchmark(self, ukuran, ulang, simpan):
         """Menjalankan benchmark.py. simpan=True: juga menulis hasil_benchmark.csv dan grafik PNG."""
         try:
-            import benchmark   # diimpor saat dibutuhkan agar aplikasi tetap jalan tanpa file ini
+            import benchmark  
         except ImportError:
             print("\n>> GAGAL! File benchmark.py tidak ditemukan di folder project.")
             return
@@ -1152,9 +1065,6 @@ class SistemBencana:
             for path in gambar:
                 print(f">> Grafik : {path}")
 
-    # ==========================================
-    # MENU CLI
-    # ==========================================
     def jalankan_menu(self):
         while True:
             print("\n" + "="*45)
@@ -1163,20 +1073,19 @@ class SistemBencana:
             print("1. Panggil Antrean & Salurkan Bantuan (Queue, Hash)")
             print("2. Batalkan Distribusi Terakhir (Stack Undo)")
             print("3. Lihat Riwayat Distribusi (Linked List)")
-            print("4. Pencarian Data (BST, Hash Table, Array)")        # [DIUBAH]
+            print("4. Pencarian Data (BST, Hash Table, Array)")       
             print("5. Lihat Sisa Stok Bantuan (Array/Hash)")
-            print("6. Jaringan Posko (Graph BFS/DFS & Gambar)")        # [DIUBAH]
+            print("6. Jaringan Posko (Graph BFS/DFS & Gambar)")        
             print("7. Lihat Antrean Terdepan")
-            print("8. Kelola Penerima (Array, BST, Queue)")        # [BARU]
-            print("9. Kelola Posko (Array, Graph Berbobot)")        # [BARU]
-            print("10. Kelola Relawan (Array)")                     # [BARU]
-            print("11. Kelola Bantuan (Array, Hash Table)")                       # [BARU]
-            print("12. Demonstrasi Struktur Data (Linear, BST, Hash, Graph)")     # [BARU]
-            print("13. Analisis Kinerja (Benchmark, Bab V)")                       # [BARU]
+            print("8. Kelola Penerima (Array, BST, Queue)")       
+            print("9. Kelola Posko (Array, Graph Berbobot)")       
+            print("10. Kelola Relawan (Array)")                    
+            print("11. Kelola Bantuan (Array, Hash Table)")                 
+            print("12. Analisis Kinerja (Benchmark)")                     
             print("0. Keluar")
             print("="*45)
             
-            pilihan = input("Pilih menu (0-13): ")   # [DIUBAH] 0-10 -> 0-13
+            pilihan = input("Pilih menu (0-13): ") 
             
             if pilihan == '1':
                 self.proses_distribusi()
@@ -1185,7 +1094,7 @@ class SistemBencana:
             elif pilihan == '3':
                 self.lihat_riwayat()
             elif pilihan == '4':
-                self.pencarian_data()   # [DIUBAH] (sebelumnya: self.cari_penerima())
+                self.pencarian_data()  
             elif pilihan == '5':
                 print("\n--- SISA STOK BANTUAN ---")
                 for b in self.list_bantuan.get_all():
@@ -1194,17 +1103,17 @@ class SistemBencana:
                 self.lihat_jaringan_posko()
             elif pilihan == '7':
                 self.lihat_antrean()
-            elif pilihan == '8':      # [BARU]
+            elif pilihan == '8':     
                 self.kelola_penerima()
-            elif pilihan == '9':      # [BARU]
+            elif pilihan == '9':     
                 self.kelola_posko()
-            elif pilihan == '10':     # [BARU]
+            elif pilihan == '10':    
                 self.kelola_relawan()
-            elif pilihan == '11':     # [BARU]
+            elif pilihan == '11':    
                 self.kelola_bantuan()
-            elif pilihan == '12':     # [BARU]
+            elif pilihan == '13':    
                 self.menu_demonstrasi()
-            elif pilihan == '13':     # [BARU]
+            elif pilihan == '12':    
                 self.menu_benchmark()
             elif pilihan == '0':
                 print("\nTerima kasih telah menggunakan sistem ini. Tetap semangat!\n")
